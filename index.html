@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Expense &amp; Budget Visualizer</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+    <div class="container">
+
+        <!-- Header -->
+        <header class="header">
+            <h1><i class="fas fa-wallet"></i> Expense &amp; Budget Visualizer</h1>
+            <button id="theme-toggle" class="icon-btn" title="Toggle dark/light mode">
+                <i class="fas fa-moon"></i>
+            </button>
+        </header>
+
+        <!-- Balance Card -->
+        <div class="balance-card">
+            <p class="balance-label">Total Balance</p>
+            <p id="balance" class="balance-amount">$0.00</p>
+            <div class="balance-row">
+                <div>
+                    <p class="mini-label"><i class="fas fa-arrow-up income-icon"></i> Income</p>
+                    <p id="total-income" class="mini-amount income-color">$0.00</p>
+                </div>
+                <div>
+                    <p class="mini-label"><i class="fas fa-arrow-down expense-icon"></i> Expenses</p>
+                    <p id="total-expense" class="mini-amount expense-color">$0.00</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Input Form -->
+        <div class="card">
+            <h2>Add Transaction</h2>
+            <form id="expense-form">
+
+                <!-- Type toggle: Income or Expense -->
+                <div class="input-group">
+                    <label>Type</label>
+                    <div class="type-toggle">
+                        <button type="button" id="btn-expense" class="type-btn active expense-type">
+                            <i class="fas fa-arrow-down"></i> Expense
+                        </button>
+                        <button type="button" id="btn-income" class="type-btn income-type">
+                            <i class="fas fa-arrow-up"></i> Income
+                        </button>
+                    </div>
+                    <!-- Hidden input carries the actual value -->
+                    <input type="hidden" id="type-input" value="expense">
+                </div>
+
+                <div class="input-group">
+                    <label for="expense-input">Item Name</label>
+                    <input type="text" id="expense-input" placeholder="e.g. Lunch, Bus fare..." required>
+                </div>
+                <div class="input-group">
+                    <label for="amount-input">Amount ($)</label>
+                    <input type="number" id="amount-input" placeholder="e.g. 15.00" min="0.01" step="0.01" required>
+                </div>
+
+                <!-- Category — only shown for Expense -->
+                <div class="input-group" id="category-group">
+                    <label for="category-input">Category</label>
+                    <select id="category-input">
+                        <option value="Food">🍔 Food</option>
+                        <option value="Transport">🚌 Transport</option>
+                        <option value="Fun">🎉 Fun</option>
+                        <option value="Housing">🏠 Housing</option>
+                        <option value="Health">💊 Health</option>
+                        <option value="Custom">+ Custom Category</option>
+                    </select>
+                </div>
+
+                <!-- Custom category input, shown only when "Custom" is selected -->
+                <div class="input-group" id="custom-category-group" style="display:none;">
+                    <label for="custom-category-input">Custom Category Name</label>
+                    <input type="text" id="custom-category-input" placeholder="e.g. Rent, Subscription...">
+                </div>
+
+                <!-- Income source — only shown for Income -->
+                <div class="input-group" id="income-source-group" style="display:none;">
+                    <label for="income-source-input">Source</label>
+                    <select id="income-source-input">
+                        <option value="Salary">💼 Salary</option>
+                        <option value="Freelance">💻 Freelance</option>
+                        <option value="Business">🏪 Business</option>
+                        <option value="Investment">📈 Investment</option>
+                        <option value="Gift">🎁 Gift</option>
+                        <option value="Other Income">💰 Other</option>
+                    </select>
+                </div>
+
+                <div class="button-group">
+                    <button type="submit" id="submit-btn" class="btn-primary btn-expense">
+                        <i class="fas fa-plus"></i> Add Expense
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Transaction List -->
+        <div class="card">
+            <div class="list-header">
+                <h2>Transaction History</h2>
+                <div class="sort-controls">
+                    <label for="sort-select">Sort by:</label>
+                    <select id="sort-select">
+                        <option value="default">Date (newest)</option>
+                        <option value="amount-asc">Amount (low → high)</option>
+                        <option value="amount-desc">Amount (high → low)</option>
+                        <option value="category">Category (A–Z)</option>
+                    </select>
+                </div>
+            </div>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Type</th>
+                            <th>Category</th>
+                            <th>Amount</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="transaction-list">
+                        <tr id="empty-row">
+                            <td colspan="5" class="empty-msg">No transactions yet. Add one above!</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Pie Chart -->
+        <div class="card">
+            <h2><i class="fas fa-chart-pie"></i> Financial Overview </h2>
+            <p class="chart-note">Expense categories are shown individually. All income is combined into one green slice so you can compare at a glance.</p>
+            <div class="chart-wrapper">
+                <canvas id="expense-chart"></canvas>
+                <p id="chart-empty-msg" class="empty-msg">Add transactions to see the chart.</p>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Notification Toast -->
+    <div id="notification" class="notification hidden"></div>
+
+    <script src="script.js"></script>
+</body>
+</html>
